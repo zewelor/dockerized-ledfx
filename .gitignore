@@ -1,0 +1,10 @@
+# Local runtime files
+*.log
+
+# macOS
+.DS_Store
+
+# Editor backups
+*~
+.*.swp
+.*.swo

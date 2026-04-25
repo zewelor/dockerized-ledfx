@@ -1,0 +1,30 @@
+services:
+  ledfx:
+    image: ghcr.io/ledfx/ledfx:latest
+    pull_policy: always
+    container_name: ledfx
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - PULSECLIENTMODE=1
+    volumes:
+      - ${HOME}/.ledfx:/home/ledfx/ledfx-config:rw
+      - /run/user/1000/pulse/native:/home/ledfx/.config/pulse/pulseaudio.socket:ro
+      - ${HOME}/.config/pulse/cookie:/home/ledfx/.config/pulse/cookie:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command: >
+      /home/ledfx/start.sh --offline &
+      LEDFX_PID=$$!
+
+      for i in $$(seq 1 30); do
+        if [[ -f /home/ledfx/ledfx-config/ledfx.log ]]; then break; fi
+        sleep 0.5
+      done
+
+      tail -n 0 -f /home/ledfx/ledfx-config/ledfx.log &
+      TAIL_PID=$$!
+
+      trap "kill $${LEDFX_PID} 2>/dev/null; wait $${LEDFX_PID}; kill $${TAIL_PID} 2>/dev/null; exit" TERM INT
+
+      wait $${LEDFX_PID}
+      kill $${TAIL_PID} 2>/dev/null
