@@ -1,19 +1,19 @@
-# LedFx Docker + PipeWire
+# LedFx Podman + PipeWire
 
-Quick-start setup for running [LedFx](https://ledfx.app) in Docker with PipeWire audio passthrough.
+Quick-start setup for running [LedFx](https://ledfx.app) in rootless Podman with PipeWire audio passthrough.
 
 ## What's inside
 
-- `docker-compose.yml` – runs official `ghcr.io/ledfx/ledfx:latest` with host network and PipeWire PulseAudio socket
+- `docker-compose.yml` – compose file used by `podman compose` to run `ghcr.io/ledfx/ledfx:latest` with host network and PipeWire PulseAudio socket
 - `scripts/check-audio.sh` – diagnostic tool for audio setup
 - `justfile` – one-command targets (`just run`, `just stop`, etc.)
 
 ## Prerequisites
 
 - [just](https://github.com/casey/just) – command runner (if not installed: `cargo install just` or via package manager)
-- Docker + Docker Compose
+- Podman with `podman compose` available
 - PipeWire with `pipewire-pulse` running (default on Ubuntu 22.04+, Fedora, etc.)
-- Your user in the `docker` group
+- Rootless user session with `XDG_RUNTIME_DIR` set
 
 ## Quick start
 
@@ -67,6 +67,8 @@ PipeWire exposes a PulseAudio-compatible socket at:
 
 The container mounts this socket (read-only) plus the auth cookie so LedFx can capture audio from the host as a PulseAudio client.
 
+Because rootless Podman maps host-owned bind mounts to container root, the service runs as `root` inside the container. On the host, files in `${HOME}/.ledfx` still remain owned by your normal user.
+
 ## Troubleshooting
 
 ### "Connection refused" or no audio in LedFx
@@ -90,7 +92,7 @@ The container mounts this socket (read-only) plus the auth cookie so LedFx can c
 
 ### UI not accessible
 
-LedFx binds to `0.0.0.0:8888` inside the container. With `network_mode: host` it should be available on the host at `http://localhost:8888`. If not, check:
+LedFx binds to `0.0.0.0:8888` inside the container. With `network_mode: host` it should be available on the host at `http://localhost:8888`. Initial startup can take around 20 seconds while LedFx loads config and devices. If not, check:
 
 ```bash
 just logs
@@ -108,8 +110,8 @@ Then restart: `just restart`
 ## Notes
 
 - `network_mode: host` is required for device discovery (WLED, etc.)
-- Config is persisted in Docker volume `ledfx-config`
-- Clone/entity graphical features do not work in Docker (limitation upstream)
+- Config is persisted in the host directory `${HOME}/.ledfx`
+- Clone/entity graphical features do not work in containers (limitation upstream)
 
 ## Links
 

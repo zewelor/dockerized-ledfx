@@ -1,0 +1,16 @@
+services:
+  ledfx:
+    image: ghcr.io/ledfx/ledfx:latest
+    pull_policy: always
+    container_name: ledfx
+    # In rootless Podman, host-owned bind mounts map to container root.
+    user: "0:0"
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - PULSECLIENTMODE=1
+    volumes:
+      - ${HOME}/.ledfx:/home/ledfx/ledfx-config:rw
+      - ${XDG_RUNTIME_DIR}/pulse/native:/home/ledfx/.config/pulse/pulseaudio.socket:ro
+      - ${HOME}/.config/pulse/cookie:/home/ledfx/.config/pulse/cookie:ro
+    command: ["--offline"]

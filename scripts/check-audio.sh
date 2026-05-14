@@ -57,11 +57,11 @@ else
 fi
 
 # 5. Check if LedFx container is running
-if docker ps --format '{{.Names}}' | grep -qx ledfx; then
+if podman ps --format '{{.Names}}' | grep -qx ledfx; then
     ok "LedFx container is running"
 else
     warn "LedFx container is NOT running"
-    echo "    -> Start it: docker compose up -d"
+    echo "    -> Start it: podman compose up -d"
 fi
 
 echo ""
